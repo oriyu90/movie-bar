@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<!-- Registered via SMAppService.agent(plistName:) from the Swift app (design
+	     doc §19.4 item 4: "Coordinator は LaunchAgent。GUI の子プロセスにしない").
+	     This file ships inside the app bundle at Contents/Library/LaunchAgents/
+	     and macOS copies/manages the actual LaunchAgents registration itself —
+	     it is NOT installed by hand into ~/Library/LaunchAgents. -->
+	<key>Label</key>
+	<string>com.yukiorita.MovieBar.Coordinator</string>
+
+	<key>BundleProgram</key>
+	<string>Contents/MacOS/moviebar-coordinator</string>
+
+	<key>RunAtLoad</key>
+	<true/>
+
+	<!-- Restart on crash, but do not treat a clean exit (e.g. GUI-driven "quit
+	     service") as something to fight — that is toggled at runtime via
+	     SMAppService, not by flipping KeepAlive semantics here. -->
+	<key>KeepAlive</key>
+	<dict>
+		<key>SuccessfulExit</key>
+		<false/>
+	</dict>
+
+	<!-- ★ design doc §19.4 item 2: worker stderr must go to a file, never a pipe
+	     left unread, or generation hangs. The Coordinator's own stderr gets the
+	     same treatment here for the same reason. -->
+	<key>StandardOutPath</key>
+	<string>~/Library/Application Support/MovieBar/logs/coordinator.out.log</string>
+	<key>StandardErrorPath</key>
+	<string>~/Library/Application Support/MovieBar/logs/coordinator.err.log</string>
+
+	<key>ProcessType</key>
+	<string>Interactive</string>
+</dict>
+</plist>

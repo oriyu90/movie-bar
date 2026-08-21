@@ -1,0 +1,7 @@
+# Documented gaps for the GUI/CLI/API parity check (design doc §6.3 R6, §23.5).
+#
+# CLI coverage is enforced strictly by test_surface_parity.py — every path in
+# this file is a GUI-only exception. As of Phase 3, Sources/MovieBar/Services/
+# CoordinatorClient.swift calls every /api/v1/* path the Coordinator exposes,
+# so there are no exceptions left. Add an entry here (with a real reason) only
+# if a future endpoint intentionally ships without a GUI caller.

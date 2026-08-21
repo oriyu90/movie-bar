@@ -1,0 +1,25 @@
+# Phase 0 throwaway validation environment (models, venv, generated clips)
+.phase0-validation/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+*.egg-info/
+.uv/
+
+# Swift
+.build/
+*.xcodeproj/
+DerivedData/
+
+# App runtime state (never committed; lives under ~/Library/Application Support/MovieBar)
+*.sqlite3
+*.sock
+
+# macOS
+.DS_Store
+
+# Editors
+.vscode/
+.idea/

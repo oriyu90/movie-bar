@@ -1,0 +1,297 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MovieBar — Local Video Generation for Apple Silicon</title>
+<meta name="description" content="MovieBar is a macOS menu-bar app for local text-to-video and image-to-video generation on Apple Silicon via MLX, by Yuki_Orita.">
+<meta name="keywords" content="MovieBar, ムービーバー, 折田悠希, おりたゆうき, github, MLX, Apple Silicon, video generation, macOS">
+<link rel="canonical" href="https://movie-bar.pages.dev/">
+<meta property="og:title" content="MovieBar">
+<meta property="og:description" content="Local text-to-video / image-to-video generation for Apple Silicon, running entirely on your Mac.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://movie-bar.pages.dev/">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:site" content="@InovateofRIZI">
+<style>
+  :root {
+    color-scheme: light dark;
+    --bg: #0b0d12;
+    --bg-elevated: #12151d;
+    --text: #eef1f6;
+    --text-muted: #9aa3b2;
+    --accent: #6ea8fe;
+    --border: rgba(255,255,255,0.08);
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Noto Sans", "Noto Sans SC", sans-serif;
+    line-height: 1.6;
+  }
+  header {
+    max-width: 880px;
+    margin: 0 auto;
+    padding: 64px 24px 24px;
+  }
+  .kicker { color: var(--accent); font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; font-size: 0.85rem; }
+  h1 { font-size: 2.6rem; margin: 8px 0 12px; }
+  .tagline { color: var(--text-muted); font-size: 1.15rem; max-width: 640px; }
+  main { max-width: 880px; margin: 0 auto; padding: 0 24px 80px; }
+  section { margin-top: 56px; }
+  h2 { font-size: 1.4rem; border-bottom: 1px solid var(--border); padding-bottom: 8px; }
+  .card-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; margin-top: 16px; }
+  .card { background: var(--bg-elevated); border: 1px solid var(--border); border-radius: 12px; padding: 18px; }
+  .card h3 { margin: 0 0 8px; font-size: 1rem; }
+  .card p { margin: 0; color: var(--text-muted); font-size: 0.92rem; }
+  table { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 0.92rem; }
+  th, td { text-align: left; padding: 8px 12px; border-bottom: 1px solid var(--border); }
+  th { color: var(--text-muted); font-weight: 500; }
+  ol { padding-left: 20px; }
+  .cta { display: inline-block; margin-top: 20px; padding: 12px 22px; border-radius: 999px; background: var(--accent); color: #06101f; font-weight: 600; text-decoration: none; }
+  .lang-switch { display: flex; gap: 8px; justify-content: center; padding: 16px 0 0; }
+  .lang-switch button {
+    background: transparent; border: 1px solid var(--border); color: var(--text-muted);
+    border-radius: 999px; padding: 4px 12px; font-size: 0.8rem; cursor: pointer;
+  }
+  .lang-switch button[aria-current="true"] { color: var(--text); border-color: var(--accent); }
+  footer { text-align: center; padding: 32px 24px 64px; color: var(--text-muted); font-size: 0.85rem; }
+  footer a { color: var(--text-muted); }
+  a { color: var(--accent); }
+  code { background: var(--bg-elevated); padding: 2px 6px; border-radius: 4px; font-size: 0.9em; }
+  [data-i18n] { display: none; }
+  [data-i18n].active { display: revert; }
+  section[data-i18n].active { display: block; }
+  span[data-i18n].active, .kicker[data-i18n].active { display: inline; }
+</style>
+</head>
+<body>
+
+<nav class="lang-switch" id="lang-switch">
+  <button data-set-lang="ja">日本語</button>
+  <button data-set-lang="en">English</button>
+  <button data-set-lang="zh">中文</button>
+  <button data-set-lang="pt">Português</button>
+</nav>
+
+<header>
+  <div class="kicker" data-i18n="ja">ローカル完結・Apple Silicon 向け</div>
+  <div class="kicker" data-i18n="en">Local-only, built for Apple Silicon</div>
+  <div class="kicker" data-i18n="zh">完全本地运行 · 面向 Apple Silicon</div>
+  <div class="kicker" data-i18n="pt">Totalmente local, feito para Apple Silicon</div>
+
+  <h1>MovieBar</h1>
+
+  <p class="tagline" data-i18n="ja">Macのメニューバーから、テキスト→動画・画像→動画をローカルで生成。モデルもランタイムも自分で選べます。</p>
+  <p class="tagline" data-i18n="en">Generate text-to-video and image-to-video straight from your Mac's menu bar — entirely offline, with your own choice of model and runtime.</p>
+  <p class="tagline" data-i18n="zh">直接从 Mac 菜单栏进行文本转视频、图像转视频的本地生成，模型与运行时均可自由选择。</p>
+  <p class="tagline" data-i18n="pt">Gere vídeo a partir de texto ou imagem direto na barra de menus do seu Mac — totalmente offline, com o modelo e o runtime que você escolher.</p>
+
+  <a class="cta" href="https://github.com/oriyu90/movie-bar/releases" data-i18n="ja">最新版をダウンロード</a>
+  <a class="cta" href="https://github.com/oriyu90/movie-bar/releases" data-i18n="en">Download the latest release</a>
+  <a class="cta" href="https://github.com/oriyu90/movie-bar/releases" data-i18n="zh">下载最新版本</a>
+  <a class="cta" href="https://github.com/oriyu90/movie-bar/releases" data-i18n="pt">Baixar a versão mais recente</a>
+</header>
+
+<main>
+
+  <section data-i18n="ja">
+    <h2>できること</h2>
+    <div class="card-grid">
+      <div class="card"><h3>ローカル生成</h3><p>プロンプトも動画もMacの外へ出ません。MLXでApple Siliconのメモリを直接使います。</p></div>
+      <div class="card"><h3>メモリを守る</h3><p>予算超過はスワップではなくキュー待ちに。生成中もウォッチドッグが監視します。</p></div>
+      <div class="card"><h3>ランタイムを選べる</h3><p>mlx-video・ltx-2-mlxを同梱。URLから別のランタイムを追加することもできます。</p></div>
+      <div class="card"><h3>GUI・CLI・APIが同じ</h3><p>メニューバーでできることは <code>moviebarctl</code> でも、ローカルAPIでも同じように行えます。</p></div>
+    </div>
+  </section>
+  <section data-i18n="en">
+    <h2>What it does</h2>
+    <div class="card-grid">
+      <div class="card"><h3>Local generation</h3><p>Prompts and output video never leave your Mac. MLX talks to Apple Silicon's unified memory directly.</p></div>
+      <div class="card"><h3>Memory-safe by design</h3><p>Exceeding your budget queues the job instead of letting macOS swap. A watchdog keeps watching during generation.</p></div>
+      <div class="card"><h3>Bring your own runtime</h3><p>Ships with mlx-video and ltx-2-mlx. Add another from a URL whenever a new MLX runtime shows up.</p></div>
+      <div class="card"><h3>GUI, CLI, and API stay in sync</h3><p>Anything you can do from the menu bar, you can also do with <code>moviebarctl</code> or the local API.</p></div>
+    </div>
+  </section>
+  <section data-i18n="zh">
+    <h2>功能亮点</h2>
+    <div class="card-grid">
+      <div class="card"><h3>完全本地生成</h3><p>提示词与生成的视频都不会离开你的 Mac。MLX 直接调用 Apple Silicon 的统一内存。</p></div>
+      <div class="card"><h3>内存安全</h3><p>超出预算时任务会排队，而不是让 macOS 发生交换。生成过程中有守护进程持续监控。</p></div>
+      <div class="card"><h3>可自由选择运行时</h3><p>内置 mlx-video 与 ltx-2-mlx，也可以通过 URL 添加其他运行时。</p></div>
+      <div class="card"><h3>GUI、CLI、API 完全一致</h3><p>菜单栏能做的事，<code>moviebarctl</code> 与本地 API 同样能做到。</p></div>
+    </div>
+  </section>
+  <section data-i18n="pt">
+    <h2>O que ele faz</h2>
+    <div class="card-grid">
+      <div class="card"><h3>Geração local</h3><p>Prompts e vídeos gerados nunca saem do seu Mac. O MLX acessa diretamente a memória unificada da Apple Silicon.</p></div>
+      <div class="card"><h3>Seguro para a memória</h3><p>Ultrapassar o orçamento coloca o job na fila em vez de deixar o macOS usar swap. Um watchdog acompanha a geração.</p></div>
+      <div class="card"><h3>Escolha seu runtime</h3><p>Vem com mlx-video e ltx-2-mlx. Adicione outro a partir de uma URL quando quiser.</p></div>
+      <div class="card"><h3>GUI, CLI e API sincronizados</h3><p>Tudo que dá para fazer na barra de menus também dá para fazer via <code>moviebarctl</code> ou pela API local.</p></div>
+    </div>
+  </section>
+
+  <section data-i18n="ja">
+    <h2>動作環境</h2>
+    <table>
+      <tr><th>要件</th><td>Apple Silicon Mac（M1以降）</td></tr>
+      <tr><th>OS</th><td>macOS 14 以降</td></tr>
+      <tr><th>推奨メモリ</th><td>統合メモリ 32GB 以上（モデルにより異なる）</td></tr>
+      <tr><th>ディスク</th><td>モデル1本あたり数GB〜数十GB</td></tr>
+    </table>
+  </section>
+  <section data-i18n="en">
+    <h2>System requirements</h2>
+    <table>
+      <tr><th>Hardware</th><td>Apple Silicon Mac (M1 or later)</td></tr>
+      <tr><th>OS</th><td>macOS 14 or later</td></tr>
+      <tr><th>Recommended memory</th><td>32GB+ unified memory (varies by model)</td></tr>
+      <tr><th>Disk</th><td>A few GB to tens of GB per model</td></tr>
+    </table>
+  </section>
+  <section data-i18n="zh">
+    <h2>系统要求</h2>
+    <table>
+      <tr><th>硬件</th><td>Apple Silicon Mac（M1 及以上）</td></tr>
+      <tr><th>系统</th><td>macOS 14 及以上</td></tr>
+      <tr><th>推荐内存</th><td>统一内存 32GB 以上（视模型而定）</td></tr>
+      <tr><th>磁盘</th><td>每个模型数 GB 至数十 GB</td></tr>
+    </table>
+  </section>
+  <section data-i18n="pt">
+    <h2>Requisitos do sistema</h2>
+    <table>
+      <tr><th>Hardware</th><td>Mac com Apple Silicon (M1 ou posterior)</td></tr>
+      <tr><th>Sistema</th><td>macOS 14 ou posterior</td></tr>
+      <tr><th>Memória recomendada</th><td>32GB+ de memória unificada (varia por modelo)</td></tr>
+      <tr><th>Disco</th><td>Alguns GB a dezenas de GB por modelo</td></tr>
+    </table>
+  </section>
+
+  <section data-i18n="ja">
+    <h2>使い方</h2>
+    <ol>
+      <li><code>MovieBar-1.0.0.dmg</code> をダウンロードし、<code>MovieBar.app</code> を「アプリケーション」へ。</li>
+      <li>初回は右クリック→「開く」で起動（未公証のため）。</li>
+      <li>メニューバーのアイコンから「モデルを管理」→ Hugging Face リポジトリまたはローカルフォルダを追加。</li>
+      <li>「生成…」からプロンプトを入力して実行。</li>
+    </ol>
+  </section>
+  <section data-i18n="en">
+    <h2>Getting started</h2>
+    <ol>
+      <li>Download <code>MovieBar-1.0.0.dmg</code> and drag <code>MovieBar.app</code> into Applications.</li>
+      <li>First launch: right-click → Open (the build isn't notarized yet).</li>
+      <li>From the menu-bar icon, open Manage Models and add a Hugging Face repo or local folder.</li>
+      <li>Open Generate, enter a prompt, and run it.</li>
+    </ol>
+  </section>
+  <section data-i18n="zh">
+    <h2>快速上手</h2>
+    <ol>
+      <li>下载 <code>MovieBar-1.0.0.dmg</code>，将 <code>MovieBar.app</code> 拖入“应用程序”。</li>
+      <li>首次启动请右键点击→“打开”（尚未经过公证）。</li>
+      <li>点击菜单栏图标，进入“管理模型”，添加 Hugging Face 仓库或本地文件夹。</li>
+      <li>打开“生成”，输入提示词并运行。</li>
+    </ol>
+  </section>
+  <section data-i18n="pt">
+    <h2>Como começar</h2>
+    <ol>
+      <li>Baixe <code>MovieBar-1.0.0.dmg</code> e arraste <code>MovieBar.app</code> para Aplicativos.</li>
+      <li>Na primeira vez, clique com o botão direito → Abrir (o build ainda não é notarizado).</li>
+      <li>No ícone da barra de menus, abra "Gerenciar Modelos" e adicione um repositório do Hugging Face ou uma pasta local.</li>
+      <li>Abra "Gerar", digite um prompt e execute.</li>
+    </ol>
+  </section>
+
+  <section data-i18n="ja">
+    <h2>リンク</h2>
+    <p><a href="https://github.com/oriyu90/movie-bar">GitHub</a> ・ <a href="https://discord.gg/KbTAMnkvQz">Discord</a> ・ <a href="https://x.com/InovateofRIZI">X</a> ・ <a href="https://studio-rizi.pages.dev/">開発者サイト</a></p>
+  </section>
+  <section data-i18n="en">
+    <h2>Links</h2>
+    <p><a href="https://github.com/oriyu90/movie-bar">GitHub</a> · <a href="https://discord.gg/KbTAMnkvQz">Discord</a> · <a href="https://x.com/InovateofRIZI">X</a> · <a href="https://studio-rizi.pages.dev/">Developer site</a></p>
+  </section>
+  <section data-i18n="zh">
+    <h2>链接</h2>
+    <p><a href="https://github.com/oriyu90/movie-bar">GitHub</a> · <a href="https://discord.gg/KbTAMnkvQz">Discord</a> · <a href="https://x.com/InovateofRIZI">X</a> · <a href="https://studio-rizi.pages.dev/">开发者网站</a></p>
+  </section>
+  <section data-i18n="pt">
+    <h2>Links</h2>
+    <p><a href="https://github.com/oriyu90/movie-bar">GitHub</a> · <a href="https://discord.gg/KbTAMnkvQz">Discord</a> · <a href="https://x.com/InovateofRIZI">X</a> · <a href="https://studio-rizi.pages.dev/">Site do desenvolvedor</a></p>
+  </section>
+
+</main>
+
+<footer>
+  <span data-i18n="ja">開発: 折田悠希（おりたゆうき） ／ ライセンス: MIT</span>
+  <span data-i18n="en">Made by Yuki_Orita · MIT License</span>
+  <span data-i18n="zh">作者：折田悠希 · MIT 许可证</span>
+  <span data-i18n="pt">Criado por Yuki_Orita · Licença MIT</span>
+</footer>
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "SoftwareApplication",
+      "name": "MovieBar",
+      "applicationCategory": "MultimediaApplication",
+      "operatingSystem": "macOS 14+",
+      "softwareVersion": "1.0.0",
+      "url": "https://movie-bar.pages.dev/",
+      "description": "A macOS menu-bar app for local text-to-video and image-to-video generation on Apple Silicon via MLX.",
+      "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+      "author": { "@id": "https://studio-rizi.pages.dev/#person" }
+    },
+    {
+      "@type": "Person",
+      "@id": "https://studio-rizi.pages.dev/#person",
+      "name": "Yuki_Orita",
+      "alternateName": ["折田悠希", "おりたゆうき"],
+      "url": "https://studio-rizi.pages.dev/",
+      "sameAs": [
+        "https://x.com/InovateofRIZI",
+        "https://github.com/oriyu90"
+      ]
+    }
+  ]
+}
+</script>
+
+<script>
+(function () {
+  var supported = ["ja", "en", "zh", "pt"];
+  function detect() {
+    var stored = localStorage.getItem("moviebar-lang");
+    if (stored && supported.includes(stored)) return stored;
+    var nav = (navigator.language || "en").toLowerCase();
+    for (var i = 0; i < supported.length; i++) {
+      if (nav.indexOf(supported[i]) === 0) return supported[i];
+    }
+    return "en";
+  }
+  function apply(lang) {
+    document.documentElement.lang = lang;
+    document.querySelectorAll("[data-i18n]").forEach(function (el) {
+      el.classList.toggle("active", el.getAttribute("data-i18n") === lang);
+    });
+    document.querySelectorAll("#lang-switch button").forEach(function (btn) {
+      btn.setAttribute("aria-current", String(btn.dataset.setLang === lang));
+    });
+    localStorage.setItem("moviebar-lang", lang);
+  }
+  document.querySelectorAll("#lang-switch button").forEach(function (btn) {
+    btn.addEventListener("click", function () { apply(btn.dataset.setLang); });
+  });
+  apply(detect());
+})();
+</script>
+
+</body>
+</html>

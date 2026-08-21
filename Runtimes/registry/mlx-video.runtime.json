@@ -1,0 +1,95 @@
+{
+  "schema": 1,
+  "id": "mlx-video",
+  "display_name": "MLX-Video (Blaizzy)",
+  "homepage": "https://github.com/Blaizzy/mlx-video",
+  "license": "MIT",
+
+  "source": {
+    "type": "git",
+    "url": "https://github.com/Blaizzy/mlx-video",
+    "ref": "87db56a5",
+    "ref_kind": "commit"
+  },
+
+  "python": ">=3.11,<3.14",
+  "install": {
+    "method": "uv-pip",
+    "spec": "mlx-video @ git+https://github.com/Blaizzy/mlx-video.git@87db56a5",
+    "extra_requirements": [],
+    "convert_requirements": ["torch>=2.4"]
+  },
+
+  "adapter": {
+    "kind": "resident_call",
+    "module": "moviebar_adapters.resident_call",
+    "callable": "mlx_video.models.wan_2.generate:generate_video",
+    "patch_targets": {
+      "weights": [
+        "mlx_video.models.wan_2.generate:load_t5_encoder",
+        "mlx_video.models.wan_2.generate:load_wan_model",
+        "mlx_video.models.wan_2.generate:load_vae_decoder",
+        "mlx_video.models.wan_2.generate:load_vae_encoder"
+      ],
+      "config": [],
+      "progress": ["mlx_video.models.wan_2.generate:tqdm"]
+    },
+    "arg_map_python": {
+      "model_dir": "model_dir",
+      "prompt": "prompt", "negative_prompt": "negative_prompt",
+      "image_path": "image", "width": "width", "height": "height",
+      "num_frames": "num_frames", "steps": "steps", "guidance": "guide_scale",
+      "shift": "shift", "seed": "seed", "scheduler": "scheduler",
+      "tiling": "tiling", "trim_first_frames": "trim_first_frames",
+      "output_path": "output_path"
+    },
+    "fallback": ["cli"],
+    "min_adapter_api": 1
+  },
+
+  "capabilities": {
+    "resident_load": true,
+    "modes": ["t2v", "i2v"],
+    "streaming_progress": true,
+    "cancel": "step",
+    "lora": true,
+    "audio": false,
+    "quantization": ["bf16", "q8", "q4"]
+  },
+
+  "families": [
+    {
+      "id": "wan2.2-ti2v-5b",
+      "display_name": "Wan2.2 TI2V-5B",
+      "detect": {
+        "all": [
+          {"file_exists": "config.json"},
+          {"json_path": "config.json:model_type", "equals": "ti2v"}
+        ]
+      },
+      "constraints": {
+        "frames_formula": "4n+1",
+        "size_multiple": 32,
+        "preferred_sizes": [[1280, 704], [704, 1280]]
+      },
+      "defaults": {"steps": 40, "guide_scale": "5.0", "shift": 5.0, "scheduler": "unipc"},
+      "memory_hint_bytes": {"bf16": 21474836480, "q4": 15032385536}
+    },
+    {
+      "id": "wan2.1-t2v-1.3b",
+      "display_name": "Wan2.1 T2V 1.3B",
+      "detect": {
+        "all": [
+          {"file_exists": "config.json"}
+        ]
+      },
+      "constraints": {
+        "frames_formula": "4n+1",
+        "size_multiple": 16,
+        "preferred_sizes": [[832, 480], [480, 832]]
+      },
+      "defaults": {"steps": 40, "guide_scale": "5.0", "shift": 8.0, "scheduler": "unipc"},
+      "memory_hint_bytes": {"bf16": 13200000000, "q4": 4900000000}
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<!-- design doc §19.4 item 7: App Sandbox is future work — v1.0 ships unsandboxed
+	     (ad-hoc signed, no Developer ID yet, design doc §25 item 6). Folder access
+	     already goes through security-scoped bookmarks (FileSelectionService.swift)
+	     so enabling com.apple.security.app-sandbox later is additive, not a rewrite. -->
+	<key>com.apple.security.app-sandbox</key>
+	<false/>
+	<key>com.apple.security.network.client</key>
+	<true/>
+	<key>com.apple.security.network.server</key>
+	<true/>
+	<key>com.apple.security.files.user-selected.read-write</key>
+	<true/>
+</dict>
+</plist>

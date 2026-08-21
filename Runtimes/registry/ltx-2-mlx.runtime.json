@@ -1,0 +1,68 @@
+{
+  "schema": 1,
+  "id": "ltx-2-mlx",
+  "display_name": "LTX-2 MLX (dgrauet)",
+  "homepage": "https://github.com/dgrauet/ltx-2-mlx",
+  "license": "MIT",
+
+  "source": {
+    "type": "git",
+    "url": "https://github.com/dgrauet/ltx-2-mlx",
+    "ref": "UNVERIFIED-PIN-BEFORE-USE",
+    "ref_kind": "commit"
+  },
+
+  "python": ">=3.11,<3.14",
+  "install": {
+    "method": "uv-pip",
+    "spec": "ltx-2-mlx @ git+https://github.com/dgrauet/ltx-2-mlx.git@UNVERIFIED-PIN-BEFORE-USE",
+    "extra_requirements": [],
+    "convert_requirements": []
+  },
+
+  "adapter": {
+    "kind": "cli",
+    "entry": ["{venv_python}", "-m", "ltx2mlx.cli.generate"],
+    "arg_map": {
+      "model_dir":  ["--model-dir", "{v}"],
+      "prompt":     ["--prompt", "{v}"],
+      "output":     ["--output-path", "{v}"]
+    },
+    "progress": {"stream": "stdout", "regex": "^\\s*(?<current>\\d+)/(?<total>\\d+)\\s"},
+    "env": {"TOKENIZERS_PARALLELISM": "false"},
+    "exit_ok": [0],
+    "fallback": [],
+    "min_adapter_api": 1
+  },
+
+  "capabilities": {
+    "resident_load": false,
+    "modes": ["t2v", "i2v"],
+    "streaming_progress": true,
+    "cancel": "process",
+    "lora": false,
+    "audio": false,
+    "quantization": ["bf16", "q8", "q4"]
+  },
+
+  "families": [
+    {
+      "id": "ltx-2.3",
+      "display_name": "LTX-2.3",
+      "detect": {
+        "all": [
+          {"file_exists": "config.json"}
+        ]
+      },
+      "constraints": {
+        "frames_formula": "4n+1",
+        "size_multiple": 16,
+        "preferred_sizes": [[1280, 704], [704, 1280]]
+      },
+      "defaults": {"steps": 30, "guide_scale": "3.0", "shift": 5.0, "scheduler": "unipc"},
+      "memory_hint_bytes": {"bf16": 45097156608, "q8": 22548578304, "q4": 12884901888}
+    }
+  ],
+
+  "_moviebar_note": "Placeholder pending its own Phase-0-style verification pass (entry module/callable names, real commit SHA, and whether a resident Pipeline class truly enables Tier 0). Ship only after probe.json confirms these fields; kind defaults to safe Tier 3 (cli) until then."
+}
