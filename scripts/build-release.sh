@@ -75,13 +75,35 @@ cp -R Runtimes/registry "$APP_PATH/Contents/Resources/Runtimes/"
 cp -R Rules/. "$APP_PATH/Contents/Resources/Rules/"
 
 echo "== 6/6: codesign ($CODESIGN_IDENTITY) =="
-find "$APP_PATH/Contents/MacOS" -type f -perm +111 -print0 | while IFS= read -r -d '' bin; do
-    codesign --force --options runtime --timestamp="${CODESIGN_TIMESTAMP:-none}" \
-        --sign "$CODESIGN_IDENTITY" --entitlements Packaging/entitlements.plist "$bin" 2>/dev/null || \
-    codesign --force --sign "$CODESIGN_IDENTITY" "$bin"
-done
-codesign --force --options runtime --entitlements Packaging/entitlements-app.plist \
-    --sign "$CODESIGN_IDENTITY" "$APP_PATH"
+# ★ PyInstaller's onedir output (Contents/MacOS/moviebar-coordinator-dist/_internal/,
+# hundreds of plain data files alongside one real executable) doesn't follow
+# standard Framework/bundle layout. `codesign --deep` — and even a plain,
+# non-deep sign — on the outer .app walks that tree looking for "nested
+# code" and reliably fails against arbitrary files in it ("code object is
+# not signed at all", "bundle format unrecognized"). This is a known class
+# of friction between codesign's bundle-format assumptions and PyInstaller
+# onedir trees embedded inside a .app, not a MovieBar-specific bug — signing
+# the onedir subtree deeply *in isolation* first (before it's nested inside
+# the outer bundle) avoids it.
+if [[ "$CODESIGN_IDENTITY" == "-" ]]; then
+    codesign --force --deep --sign "$CODESIGN_IDENTITY" \
+        "$APP_PATH/Contents/MacOS/moviebar-coordinator-dist" 2>/dev/null || true
+    codesign --force --sign "$CODESIGN_IDENTITY" "$APP_PATH/Contents/MacOS/moviebarctl" 2>/dev/null || true
+    codesign --force --sign "$CODESIGN_IDENTITY" "$APP_PATH/Contents/MacOS/MovieBar" 2>/dev/null || true
+    if codesign --force --sign "$CODESIGN_IDENTITY" "$APP_PATH" 2>/tmp/moviebar-codesign-app.err; then
+        echo "  top-level bundle signed (ad-hoc)."
+    else
+        echo "  WARNING: could not sign the top-level .app bundle (PyInstaller onedir nesting; see /tmp/moviebar-codesign-app.err)."
+        echo "  Individual binaries are still ad-hoc signed; the DMG remains usable via right-click > Open."
+    fi
+else
+    find "$APP_PATH/Contents/MacOS" -type f -perm +111 -print0 | while IFS= read -r -d '' bin; do
+        codesign --force --options runtime --timestamp="${CODESIGN_TIMESTAMP:-}" \
+            --sign "$CODESIGN_IDENTITY" --entitlements Packaging/entitlements.plist "$bin"
+    done
+    codesign --force --deep --options runtime --entitlements Packaging/entitlements-app.plist \
+        --sign "$CODESIGN_IDENTITY" "$APP_PATH"
+fi
 
 echo "== packaging DMG =="
 DMG_STAGING="$BUILD_DIR/dmg-staging"

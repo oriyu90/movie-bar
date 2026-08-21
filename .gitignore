@@ -13,6 +13,10 @@ __pycache__/
 *.xcodeproj/
 DerivedData/
 
+# PyInstaller (scripts/build-release.sh)
+Coordinator/*.spec
+Coordinator/build/
+
 # App runtime state (never committed; lives under ~/Library/Application Support/MovieBar)
 *.sqlite3
 *.sock

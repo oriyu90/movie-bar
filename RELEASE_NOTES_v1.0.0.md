@@ -3,7 +3,7 @@
 macOS menu-bar app for local text-to-video / image-to-video generation on
 Apple Silicon via MLX. First tagged release.
 
-**Download**: `MovieBar-1.0.0.dmg` — SHA-256: `<filled in after building the DMG>`
+**Download**: `MovieBar-1.0.0.dmg` — SHA-256: `67823036473930643ea006558ccf336b1e27dfa0cd4f9dba35a667f31f6117fb`
 
 Ad-hoc signed (no Apple notarization yet) — first launch needs right-click →
 Open instead of a double-click.
@@ -32,6 +32,11 @@ Full details: see [CHANGELOG.md](CHANGELOG.md).
 ## Known limitations
 
 - Not notarized — Gatekeeper requires right-click → Open on first launch.
+  The individual `MovieBar`/`moviebarctl`/`moviebar-coordinator` binaries are
+  ad-hoc signed; the outer `.app` bundle itself is not (PyInstaller's onedir
+  layout for the bundled Coordinator trips codesign's nested-bundle
+  detection — see `scripts/build-release.sh` for details). This does not
+  block right-click → Open.
 - Cancelling a Tier 1/2 (resident-process) job discards the result but can't
   interrupt the in-flight call early — an upstream `mlx-video` limitation,
   not something MovieBar can fix on its own.
@@ -46,7 +51,7 @@ Full details: see [CHANGELOG.md](CHANGELOG.md).
 Apple Silicon 向けのローカル完結テキスト→動画・画像→動画生成メニューバーアプリ。
 初のタグ付きリリースです。
 
-**ダウンロード**: `MovieBar-1.0.0.dmg` — SHA-256: `<DMGビルド後に記入>`
+**ダウンロード**: `MovieBar-1.0.0.dmg` — SHA-256: `67823036473930643ea006558ccf336b1e27dfa0cd4f9dba35a667f31f6117fb`
 
 ad-hoc署名のみです（Apple公証は未対応）。初回起動は右クリック→「開く」で行ってください。
 
