@@ -4,7 +4,7 @@
 
 Please report security issues privately rather than opening a public GitHub
 issue: reach the maintainer via Discord (https://discord.gg/KbTAMnkvQz) or
-through the contact links on https://studio-rizi.pages.dev/. Include enough
+through the contact links on https://yukiorita.pages.dev/. Include enough
 detail to reproduce; you'll get an acknowledgment and a fix timeline.
 
 ## Scope and design-level mitigations

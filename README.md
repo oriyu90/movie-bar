@@ -8,7 +8,7 @@ whichever MLX video runtime you point it at (bundled: `mlx-video`, `ltx-2-mlx`)
 without loading any of it into the menu-bar process itself.
 
 Author: Yuki_Orita (折田悠希 / おりたゆうき)
-Site: https://studio-rizi.pages.dev/ · X: https://x.com/InovateofRIZI · Discord: https://discord.gg/KbTAMnkvQz
+Site: https://yukiorita.pages.dev/ · X: https://x.com/InovateofRIZI · Discord: https://discord.gg/KbTAMnkvQz
 
 日本語版は下にあります（[日本語](#moviebar-日本語)）。
 
@@ -88,7 +88,7 @@ macOSのメニューバーアプリです。[MLX](https://github.com/ml-explore/
 メニューバー本体には一切ロードせずに調停します。
 
 開発者: 折田悠希（おりたゆうき / Yuki_Orita）
-サイト: https://studio-rizi.pages.dev/ · X: https://x.com/InovateofRIZI · Discord: https://discord.gg/KbTAMnkvQz
+サイト: https://yukiorita.pages.dev/ · X: https://x.com/InovateofRIZI · Discord: https://discord.gg/KbTAMnkvQz
 
 ## インストール
 
